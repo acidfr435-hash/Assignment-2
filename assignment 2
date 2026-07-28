@@ -1,0 +1,55 @@
+class Report:
+    # Class attribute shared across all reports
+    default_format = "Standard"
+
+    def __init__(self, title, data):
+        self.title = title
+        self.data = data  # Dictionary of report metrics
+
+    # 1. Class Method: Factory constructor to generate pre-set report types
+    @classmethod
+    def create_academic_report(cls, student_name, score):
+        return cls(f"Report for {student_name}", {"Score": score, "Status": "Passed" if score >= 40 else "Failed"})
+
+    # 2. Magic Method: Allows using len() to count data metrics in the report
+    def __len__(self):
+        return len(self.data)
+
+    # 3. Magic Method: Custom string representation for printing
+    def __str__(self):
+        content = f"--- {self.title} ---\n"
+        for key, value in self.data.items():
+            content += f"{key}: {value}\n"
+        return content
+
+
+# 4. Decorator: Dynamically modifies the report output style
+def uppercase_decorator(func):
+    def wrapper(self, *args, **kwargs):
+        result = func(self, *args, **kwargs)
+        return result.upper()
+    return wrapper
+
+
+class FormattedReport(Report):
+    """Subclass implementing decorator customization."""
+    
+    @uppercase_decorator
+    def __str__(self):
+        return super().__str__()
+
+
+# ==========================================
+# Lab Demonstration
+# ==========================================
+if __name__ == "__main__":
+    # Using the Class Method constructor
+    rep1 = Report.create_academic_report("Alice", 85)
+    print(rep1)
+
+    # Using the __len__ magic method
+    print(f"Total metrics tracked: {len(rep1)}\n")
+
+    # Using the Decorator-modified subclass
+    fancy_rep = FormattedReport.create_academic_report("Bob", 35)
+    print(fancy_rep)
